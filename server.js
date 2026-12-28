@@ -1,7 +1,7 @@
 // سيرفر درب الدانة: يقدّم ملفات اللعبة ويربط الأجهزة داخل الغرف.
 // ما يحفظ شي على القرص: الغرفة تختفي لما يطلع آخر لاعب.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
-const { WebSocketServer } = require('ws');
+const { WebSocketServer, WebSocket } = require('ws');
 const PORT = process.env.PORT || 3000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 // فقط هذي الملفات تنفتح للزوار
@@ -50,4 +50,13 @@ wss.on('connection', ws => {
 // نفصل الأجهزة اللي انقطعت بدون ما تقول
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 10000).unref();
 server.listen(PORT, () => console.log('درب الدانة شغالة على المنفذ ' + PORT));
+// فحص ذاتي بعد التشغيل: جهازين يتراسلون عبر الرابط العام، والنتيجة في السجل
+function selfCheck(base, left = 4) {
+  const url = base.replace(/^http/, 'ws') + '/ws', opt = { origin: base, handshakeTimeout: 15000 }, room = 'dana-0' + crypto.randomInt(100, 999), a = new WebSocket(url, opt), b = new WebSocket(url, opt), ready = new Promise(r => b.on('open', r)); let over = false;
+  const end = (ok, why) => { if (over) return; over = true; clearTimeout(t); a.terminate(); b.terminate(); console.log(ok ? 'فحص الغرف: شغّالة عبر ' + url : 'فحص الغرف: ما نجح (' + why + ')'); if (!ok && left > 1) setTimeout(selfCheck, 20000, base, left - 1).unref(); }, t = setTimeout(end, 20000, false, 'timeout');
+  for (const w of [a, b]) w.on('error', e => end(false, e.message));
+  a.on('open', () => a.send(JSON.stringify({ t: 'join', room }))); a.on('message', async d => { const m = JSON.parse(d); if (m.t === 'joined') { await ready; b.send(JSON.stringify({ t: 'join', room })); } if (m.t === 'p' && m.presence.hi) end(true); });
+  b.on('message', d => { if (JSON.parse(d).t === 'joined') b.send(JSON.stringify({ t: 'p', presence: { hi: 1 } })); });
+}
+if (process.env.RENDER_EXTERNAL_URL) setTimeout(selfCheck, 20000, process.env.RENDER_EXTERNAL_URL).unref();
 process.on('SIGTERM', () => { for (const ws of wss.clients) ws.close(1001); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 2000).unref(); });

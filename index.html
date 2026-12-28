@@ -64,6 +64,7 @@ h2{font-size:24px;font-weight:800;line-height:1.25}
 <body>
 <canvas id="c" tabindex="0" aria-label="ساحة اللعب"></canvas><div id="ui"></div><div id="hud"></div><div id="fx" aria-live="polite"></div>
 <div id="load"><h1>درب الدانة</h1><p>نجهّز الواحة…</p></div>
+<script>addEventListener('error',()=>{const p=document.querySelector('#load p');if(p)p.textContent=document.createElement('canvas').getContext('webgl')?'ما اكتمل التحميل. حدّث الصفحة وتأكد من النت.':'متصفحك ما يدعم الرسم ثلاثي الأبعاد. جرّب Chrome أو Safari محدّث.'},true)</script>
 <script src="three.min.js"></script>
 <script src="art.js"></script><script src="games.js"></script><script src="net.js"></script><script src="online.js"></script><script src="main.js"></script>
 </body>

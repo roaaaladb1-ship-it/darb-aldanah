@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فحص درب الدانة</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="fonts.css">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:20px;background:#0a2748;color:#fff;font:600 19px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif}h1{margin:0;font-size:32px}p{margin:0}a{color:#ffd84d}</style></head>
+<body><h1>فحص درب الدانة</h1><p id="ws">الغرف: نفحص…</p><p id="gl"></p><a href="/">افتح اللعبة</a>
+<script>
+// جهازين وهميين يدخلون غرفة فحص ويتبادلون رسالة
+document.getElementById('gl').textContent = 'الرسم على جهازك: ' + (document.createElement('canvas').getContext('webgl') ? 'مدعوم' : 'غير مدعوم في هذا المتصفح');
+const out = t => document.getElementById('ws').textContent = 'الغرف: ' + t, url = location.origin.replace(/^http/, 'ws') + '/ws', room = 'dana-0' + String(100 + Math.floor(Math.random() * 900)), t0 = performance.now();
+const a = new WebSocket(url), b = new WebSocket(url), T = setTimeout(() => out('ما قدرنا نتصل، حدّث الصفحة بعد دقيقة'), 15000), say = (w, o) => w.send(JSON.stringify(o)); let done = 0;
+a.onopen = () => say(a, { t: 'join', room }); a.onmessage = e => { const m = JSON.parse(e.data); if (m.t == 'joined') b.readyState == 1 ? say(b, { t: 'join', room }) : b.onopen = () => say(b, { t: 'join', room }); if (m.t == 'p' && m.presence.hi && !done) { done = 1; clearTimeout(T); out('شغّالة، والرسالة وصلت بين جهازين خلال ' + Math.round(performance.now() - m.presence.hi) + ' مللي ثانية'); a.close(); b.close(); } };
+b.onmessage = e => { if (JSON.parse(e.data).t == 'joined') say(b, { t: 'p', presence: { hi: performance.now() } }); };
+</script></body></html>

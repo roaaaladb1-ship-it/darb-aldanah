@@ -5,7 +5,7 @@ const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 // فقط هذي الملفات تنفتح للزوار
-const PUBLIC = ['index.html', 'art.js', 'games.js', 'net.js', 'online.js', 'main.js', 'three.min.js', 'fonts.css', 'sw.js', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...fs.readdirSync(__dirname).filter(f => /^font-[a-z]+-\d+\.woff2$/.test(f))];
+const PUBLIC = ['index.html', 'art.js', 'games.js', 'net.js', 'online.js', 'main.js', 'three.min.js', 'fonts.css', 'sw.js', 'status.html', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...fs.readdirSync(__dirname).filter(f => /^font-[a-z]+-\d+\.woff2$/.test(f))];
 const files = new Map(PUBLIC.map(f => { const body = fs.readFileSync(path.join(__dirname, f)); return ['/' + f, { body, type: TYPES[path.extname(f)], tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' }]; }));
 files.set('/', files.get('/index.html'));
 
